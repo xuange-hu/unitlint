@@ -103,6 +103,36 @@ def test_dropin_applies_after_the_base_unit():
     assert [file.basename for file in unit.dropins] == ["50-user.conf"]
 
 
+def test_template_dropin_applies_to_instance():
+    context = build_units(
+        {
+            "usr/lib/systemd/system/foo@.service": BASE,
+            "usr/lib/systemd/system/foo@bar.service": BASE,
+            "etc/systemd/system/foo@.service.d/50-hardening.conf": "[Service]\nNoNewPrivileges=yes\n",
+            "etc/systemd/system/foo@bar.service.d/90-instance.conf": "[Service]\nUser=instance\n",
+        }
+    )
+    unit = context.units["foo@bar.service"]
+    assert unit.last("Service", "NoNewPrivileges") is not None
+    assert unit.text("Service", "User") == "instance"
+    assert [file.basename for file in unit.dropins] == ["50-hardening.conf", "90-instance.conf"]
+
+
+def test_instance_dropin_shadows_same_named_template_dropin():
+    context = build_units(
+        {
+            "usr/lib/systemd/system/foo@.service": BASE,
+            "usr/lib/systemd/system/foo@bar.service": BASE,
+            "etc/systemd/system/foo@.service.d/50-user.conf": "[Service]\nUser=template\n",
+            "etc/systemd/system/foo@bar.service.d/50-user.conf": "[Service]\nUser=instance\n",
+        }
+    )
+    unit = context.units["foo@bar.service"]
+    assert unit.text("Service", "User") == "instance"
+    assert [file.basename for file in unit.dropins] == ["50-user.conf"]
+    assert unit.dropins[0].path == "/etc/systemd/system/foo@bar.service.d/50-user.conf"
+
+
 def test_dropins_apply_in_filename_order():
     context = build_units(
         {

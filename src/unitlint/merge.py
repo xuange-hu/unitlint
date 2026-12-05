@@ -161,6 +161,29 @@ def build_units(
     context = ScanContext(strays=strays, label=label, complete=complete)
     for name in sorted(set(bases) | set(dropins)):
         context.units[name] = _assemble(name, bases.get(name, []), dropins.get(name, {}), files)
+
+    # A template drop-in (foo@.service.d) applies to every instance
+    # (foo@bar.service). Without this, instance-level hardening overrides are
+    # invisible to the audit. The instance's own .d directory still wins on a
+    # same-named file, and directives from the template are applied first.
+    for name, unit in context.units.items():
+        if "@" not in name or not name.endswith(UNIT_SUFFIXES):
+            continue
+        prefix, suffix = name.rsplit(".", 1)
+        if "@" not in prefix or prefix.endswith("@"):
+            continue
+        template_prefix = prefix.split("@", 1)[0]
+        template_name = template_prefix + "@." + suffix
+        if template_name == name:
+            continue
+        template_dropins = dropins.get(template_name)
+        if not template_dropins:
+            continue
+        merged: dict[str, list[tuple[int, str, str]]] = {
+            basename: list(versions) for basename, versions in template_dropins.items()
+        }
+        merged.update(dropins.get(name, {}))
+        context.units[name] = _assemble(name, bases.get(name, []), merged, files)
     return context
 
 
