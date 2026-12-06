@@ -254,8 +254,20 @@ class Unit:
         return list(self.history.get((section, name), []))
 
     def present(self, section: str, name: str) -> list[Directive]:
-        """Occurrences that actually carry a value."""
-        return [d for d in self.history.get((section, name), []) if not d.is_empty]
+        """Occurrences that actually carry a value, after the last reset.
+
+        systemd list directives (ExecStartPre=, Environment=, ...) reset their
+        accumulated value when assigned empty. Returning every non-empty
+        occurrence ignored that reset, so `ExecStartPre=/bin/a` followed by
+        `ExecStartPre=` still reported /bin/a even though the effective list
+        is empty. Only occurrences after the last empty assignment count.
+        """
+        history = self.history.get((section, name), [])
+        last_reset = -1
+        for index, directive in enumerate(history):
+            if directive.is_empty:
+                last_reset = index
+        return [d for d in history[last_reset + 1:] if not d.is_empty]
 
     def text(self, section: str, name: str, default: str = "") -> str:
         found = self.last(section, name)

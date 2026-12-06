@@ -3,7 +3,7 @@
 **Audit systemd units the way systemd assembles them** — search-path priority, drop-in overrides, and who set a directive last.
 
 [![CI](https://github.com/xuange-hu/unitlint/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/unitlint/actions/workflows/ci.yml)
-![tests-249%20passing](https://img.shields.io/badge/tests-249%20passing-brightgreen)
+![tests-252%20passing](https://img.shields.io/badge/tests-252%20passing-brightgreen)
 ![rules-44](https://img.shields.io/badge/rules-44-blue)
 ![dependencies-0](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![python-3.10%2B](https://img.shields.io/badge/python-3.10%2B-blue)

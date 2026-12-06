@@ -166,7 +166,7 @@ def build_units(
     # (foo@bar.service). Without this, instance-level hardening overrides are
     # invisible to the audit. The instance's own .d directory still wins on a
     # same-named file, and directives from the template are applied first.
-    for name, unit in context.units.items():
+    for name, _unit in context.units.items():
         if "@" not in name or not name.endswith(UNIT_SUFFIXES):
             continue
         prefix, suffix = name.rsplit(".", 1)

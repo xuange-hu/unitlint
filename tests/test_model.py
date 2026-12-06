@@ -37,8 +37,12 @@ def test_items_split_on_whitespace_but_respect_quotes():
 
 def test_values_and_every_differ_on_resets():
     unit, _context = vendor("[Service]\nExecStartPre=/bin/a\nExecStartPre=\nExecStartPre=/bin/b\n")
+    # every() is the raw history, including empty resets.
     assert [d.text for d in unit.every("Service", "ExecStartPre")] == ["/bin/a", "", "/bin/b"]
-    assert unit.values("Service", "ExecStartPre") == ["/bin/a", "/bin/b"]
+    # values() reflects the *effective* list: the empty assignment resets it,
+    # so only /bin/b is in force. (The old expectation kept /bin/a too, which
+    # is the false positive this fixes: rules kept reporting a cleared command.)
+    assert unit.values("Service", "ExecStartPre") == ["/bin/b"]
 
 
 def test_has_section_sees_empty_sections():
@@ -106,3 +110,10 @@ def test_to_bool_vocabulary():
     assert to_bool("on") is True
     assert to_bool("off") is False
     assert to_bool("2") is None
+
+
+def test_present_after_reset_returns_only_the_live_values():
+    """present() must honour the same reset as effective: an empty assignment
+    clears the list, so earlier values are no longer in force."""
+    unit, _context = vendor("[Service]\nEnvironment=A=1\nEnvironment=B=2\nEnvironment=\nEnvironment=C=3\n")
+    assert unit.values("Service", "Environment") == ["C=3"]

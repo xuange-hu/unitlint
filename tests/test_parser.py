@@ -156,3 +156,22 @@ def test_split_items(raw, expected):
 @pytest.mark.parametrize(("raw", "expected"), [("yes", True), ("0", False), ("maybe", None), ("", False)])
 def test_to_bool(raw, expected):
     assert to_bool(raw) is expected
+
+
+def test_doubled_backslash_does_not_continue_the_line():
+    """An even run of trailing backslashes ends with an escaped backslash, so
+    the line terminates; the old check joined it onto the next line."""
+    bs = chr(92)
+    nl = chr(10)
+    text = "[Service]" + nl + "ExecStart=/bin/echo path" + bs * 2 + nl + "Next=1" + nl
+    unit = parse_unit_text(text, source="a.service")
+    assert [d.name for d in unit.directives] == ["ExecStart", "Next"]
+
+
+def test_single_backslash_still_continues():
+    bs = chr(92)
+    nl = chr(10)
+    text = "[Service]" + nl + "ExecStartPre=/bin/echo one " + bs + nl + "  two" + nl
+    unit = parse_unit_text(text, source="a.service")
+    (d,) = [x for x in unit.directives if x.name == "ExecStartPre"]
+    assert "two" in d.value

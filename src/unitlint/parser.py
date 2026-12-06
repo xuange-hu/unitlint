@@ -50,12 +50,26 @@ def iter_logical(text: str) -> Iterator[tuple[int, str, int, int]]:
         chunk = lines[index].rstrip("\r")
         # A trailing backslash continues the statement. systemd joins as many
         # lines as are continued, and replaces each backslash with a space.
-        while chunk.rstrip().endswith("\\") and index + 1 < total:
+        # Only an *odd* run of trailing backslashes continues: an even run
+        # ends with an escaped backslash and the line terminates there.
+        while _ends_with_continuation(chunk) and index + 1 < total:
             index += 1
             head = chunk.rstrip()
             chunk = head[:-1] + " " + lines[index].strip().rstrip("\r")
         yield start + 1, chunk, offsets[start], len(chunk.encode("utf-8"))
         index += 1
+
+
+def _ends_with_continuation(chunk: str) -> bool:
+    stripped = chunk.rstrip()
+    if not stripped.endswith("\\"):
+        return False
+    run = 0
+    for char in reversed(stripped):
+        if char != "\\":
+            break
+        run += 1
+    return run % 2 == 1
 
 
 def _split_section(stripped: str) -> str | None:
