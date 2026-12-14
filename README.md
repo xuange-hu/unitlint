@@ -47,6 +47,10 @@ That output is the whole reason this tool exists.
 
 ## Three steps
 
+> **Not on PyPI yet.** The commands below install the `v1` tag straight from
+> git; the name on PyPI is reserved but nothing is published there. `pip
+> install unitlint` would 404 today.
+
 ```bash
 # 1. install from the checkout (PyPI is not published yet; afterwards: pip install unitlint)
 pip install .
@@ -148,7 +152,7 @@ The threat model behind the rules is in [docs/attack-guide.md](docs/attack-guide
 ```yaml
 - name: Audit the image's units
   run: |
-    pip install unitlint
+    pip install "unitlint @ git+https://github.com/xuange-hu/unitlint@v1"
     unitlint scan ./rootfs --fail-on high --sarif > unitlint.sarif
 - uses: github/codeql-action/upload-sarif@v3
   with:
@@ -167,7 +171,7 @@ unitlint scan ./rootfs --fail-on high
 ## Use it from an agent (MCP)
 
 ```bash
-pip install "unitlint[mcp]"
+pip install "unitlint[mcp] @ git+https://github.com/xuange-hu/unitlint@v1"
 uvx --from "unitlint[mcp]" unitlint-mcp      # stdio server, 7 tools
 ```
 

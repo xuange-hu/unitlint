@@ -47,6 +47,9 @@ web-api.service  NoNewPrivileges  ->  no
 
 ## 三步跑通
 
+> **PyPI 上还没有发布。** 下面的命令直接从 git 装 `v1` 标签；PyPI 名字已占位，
+> 现在 `pip install unitlint` 会 404。
+
 ```bash
 # 1. 在仓库根目录从源码安装（PyPI 尚未首发；首发后可直接 pip install unitlint）
 pip install .
@@ -154,7 +157,7 @@ unitlint scan ./rootfs --fail-on high
 ## 从 agent 调用（MCP）
 
 ```bash
-pip install "unitlint[mcp]"
+pip install "unitlint[mcp] @ git+https://github.com/xuange-hu/unitlint@v1"
 uvx --from "unitlint[mcp]" unitlint-mcp      # stdio 服务，7 个工具
 ```
 
