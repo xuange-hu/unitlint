@@ -13,6 +13,14 @@ from pathlib import Path
 
 import pytest
 
+# The composite-action entrypoint targets GitHub's ubuntu runners: it is a bash
+# script driven through GITHUB_OUTPUT. On Windows the bootstrap found by
+# shutil.which("bash") mangles drive-letter paths, so exercising the wrapper is
+# only meaningful on POSIX. Everything else (metadata, env plumbing, endings)
+# still runs everywhere.
+IS_NT = os.name == "nt"
+skip_on_windows = pytest.mark.skipif(IS_NT, reason="action wrapper is POSIX/bash-only")
+
 ROOT = Path(__file__).resolve().parent.parent
 ACTION = ROOT / "action.yml"
 SCRIPT = ROOT / "scripts" / "unitlint-action.sh"
@@ -83,6 +91,7 @@ def test_action_installs_from_its_own_checkout_not_pypi():
     assert "UL_ACTION_PATH: ${{ github.action_path }}" in text
 
 
+@skip_on_windows
 def test_clean_unit_passes_and_writes_outputs(tmp_path):
     (tmp_path / "clean.service").write_text(CLEAN, encoding="utf-8")
     code, out, outputs = _run(tmp_path)
@@ -92,6 +101,7 @@ def test_clean_unit_passes_and_writes_outputs(tmp_path):
     assert (tmp_path / outputs["report"]).is_file()
 
 
+@skip_on_windows
 def test_bad_unit_fails_the_gate(tmp_path):
     (tmp_path / "bad.service").write_text(BAD, encoding="utf-8")
     code, out, outputs = _run(tmp_path, path="bad.service")
@@ -99,6 +109,7 @@ def test_bad_unit_fails_the_gate(tmp_path):
     assert outputs["verdict"] == "FAIL"
 
 
+@skip_on_windows
 def test_fail_on_none_never_fails(tmp_path):
     (tmp_path / "bad.service").write_text(BAD, encoding="utf-8")
     code, out, outputs = _run(tmp_path, path="bad.service", fail_on="none")
@@ -106,6 +117,7 @@ def test_fail_on_none_never_fails(tmp_path):
     assert outputs["verdict"] == "PASS"
 
 
+@skip_on_windows
 def test_unit_filter_selects_one_unit(tmp_path):
     (tmp_path / "clean.service").write_text(CLEAN, encoding="utf-8")
     (tmp_path / "bad.service").write_text(BAD, encoding="utf-8")
@@ -114,6 +126,7 @@ def test_unit_filter_selects_one_unit(tmp_path):
     assert "bad.service" not in out
 
 
+@skip_on_windows
 def test_sarif_mode_writes_parseable_json(tmp_path):
     (tmp_path / "bad.service").write_text(BAD, encoding="utf-8")
     code, _, outputs = _run(tmp_path, path="bad.service", sarif=True, fail_on="none")
@@ -124,6 +137,7 @@ def test_sarif_mode_writes_parseable_json(tmp_path):
     assert payload["runs"]
 
 
+@skip_on_windows
 def test_shell_metacharacters_in_path_are_not_executed(tmp_path):
     (tmp_path / "bad.service").write_text(BAD, encoding="utf-8")
     marker = tmp_path / "pwned"
