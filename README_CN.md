@@ -182,7 +182,7 @@ uvx --from "unitlint[mcp]" unitlint-mcp      # stdio 服务，7 个工具
 
 ```bash
 git clone https://github.com/xuange-hu/unitlint && cd unitlint
-python -m pytest -q                 # 237 个测试，不需要先安装
+python -m pytest -q                 # 252 个测试，不需要先安装
 python -m ruff check .
 python -m unitlint demo             # 44/44 必须全中
 ```

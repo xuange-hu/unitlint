@@ -196,7 +196,7 @@ uvx --from "unitlint[mcp]" unitlint-mcp      # stdio server, 7 tools
 
 ```bash
 git clone https://github.com/xuange-hu/unitlint && cd unitlint
-python -m pytest -q                 # 237 tests, no install needed
+python -m pytest -q                 # 252 tests, no install needed
 python -m ruff check .
 python -m unitlint demo             # 44/44 rules must fire
 ```
